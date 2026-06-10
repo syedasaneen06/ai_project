@@ -1,0 +1,88 @@
+{
+    "system_status": "Monitoring Active",
+    "shift": "Night Shift",
+    "last_scan": "2026-03-26 22:37:44",
+    "summary": {
+        "total_patients": 5,
+        "normal_patients": 3,
+        "alert_patients": 2
+    },
+    "patients": [
+        {
+            "id": "PT001",
+            "status": "NORMAL",
+            "issues": [],
+            "suggestions": []
+        },
+        {
+            "id": "PT002",
+            "status": "NORMAL",
+            "issues": [],
+            "suggestions": []
+        },
+        {
+            "id": "PT003",
+            "status": "ALERT",
+            "issues": [
+                "Fp1",
+                "F4"
+            ],
+            "suggestions": [
+                "Reapply conductive gel on Fp1",
+                "Check scalp contact on Fp1",
+                "Repeat impedance check after 5 minutes for Fp1",
+                "Reapply conductive gel on F4",
+                "Check scalp contact on F4",
+                "Repeat impedance check after 5 minutes for F4"
+            ]
+        },
+        {
+            "id": "PT004",
+            "status": "NORMAL",
+            "issues": [],
+            "suggestions": []
+        },
+        {
+            "id": "PT005",
+            "status": "ALERT",
+            "issues": [
+                "O2",
+                "C3"
+            ],
+            "suggestions": [
+                "Reapply conductive gel on O2",
+                "Check scalp contact on O2",
+                "Repeat impedance check after 5 minutes for O2",
+                "Reapply conductive gel on C3",
+                "Check scalp contact on C3",
+                "Repeat impedance check after 5 minutes for C3"
+            ]
+        }
+    ],
+    "alert_history": [
+        {
+            "time": "22:37:44",
+            "patient": "PT003",
+            "channel": "Fp1",
+            "value": 17.8
+        },
+        {
+            "time": "22:37:44",
+            "patient": "PT003",
+            "channel": "F4",
+            "value": 14.2
+        },
+        {
+            "time": "22:37:44",
+            "patient": "PT005",
+            "channel": "O2",
+            "value": 18.2
+        },
+        {
+            "time": "22:37:44",
+            "patient": "PT005",
+            "channel": "C3",
+            "value": 13.8
+        }
+    ]
+}

@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEUROLOG·AI — EEG Clinical Monitoring Console</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top left, #0f172a, #020617 72%);
+      color: #f8fafc;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1800px;
+      margin: auto;
+      display: grid;
+      grid-template-columns: 360px 1fr 420px;
+      gap: 20px;
+    }
+
+    .panel {
+      background: rgba(255,255,255,0.045);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 28px;
+      padding: 22px;
+      backdrop-filter: blur(18px);
+      box-shadow: 0 14px 40px rgba(0,0,0,0.35);
+    }
+
+    .header {
+      grid-column: 1 / -1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .title-block h1 {
+      color: #38bdf8;
+      font-size: 2.3rem;
+      letter-spacing: 0.02em;
+    }
+
+    .title-block p {
+      color: #94a3b8;
+      margin-top: 5px;
+      line-height: 1.6;
+    }
+
+    .status-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .pill {
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .green { background: rgba(34,197,94,0.14); color: #4ade80; }
+    .blue  { background: rgba(56,189,248,0.12); color: #67e8f9; }
+    .red   { background: rgba(239,68,68,0.14); color: #f87171; }
+    .amber { background: rgba(245,158,11,0.14); color: #fbbf24; }
+    .violet { background: rgba(139,92,246,0.14); color: #c4b5fd; }
+
+    .btn-small {
+      padding: 10px 14px;
+      border: none;
+      border-radius: 14px;
+      cursor: pointer;
+      font-weight: 800;
+      color: white;
+      font-size: 0.88rem;
+    }
+
+    .btn-logout { background: linear-gradient(135deg, #ef4444, #dc2626); }
+    .btn-export { background: linear-gradient(135deg, #14b8a6, #0f766e); }
+
+    .section-title {
+      color: #94a3b8;
+      text-transform: uppercase;
+      font-size: 0.8rem;
+      letter-spacing: 0.1em;
+      margin-bottom: 14px;
+      font-weight: 800;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.08);
+      background: rgba(255,255,255,0.05);
+      color: #f8fafc;
+      outline: none;
+      font-size: 0.95rem;
+      margin-top: 8px;
+    }
+
+    textarea {
+      min-height: 88px;
+      resize: vertical;
+    }
+
+    .muted {
+      color: #94a3b8;
+      font-size: 0.92rem;
+    }
+
+    .patient-name {
+      font-size: 1.55rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .info-grid, .summary-strip, .health-grid {
+      display: grid;
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .info-grid { grid-template-columns: 1fr 1fr; }
+    .summary-strip { grid-template-columns: repeat(3, 1fr); }
+    .health-grid { grid-template-columns: 1fr 1fr; }
+
+    .info-card, .summary-card, .health-card {
+      background: rgba(255,255,255,0.045);
+      border-radius: 18px;
+      padding: 14px;
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .info-card h4, .summary-card h3, .health-card h4 {
+      color: #94a3b8;
+      font-size: 0.78rem;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+    }
+
+    .info-card p, .summary-card p, .health-card p {
+      font-size: 1rem;
+      font-weight: 800;
+    }
+
+    .summary-card { text-align: center; }
+    .summary-card p { font-size: 1.6rem; }
+
+    .badge-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .badge {
+      background: rgba(239, 68, 68, 0.12);
+      color: #fca5a5;
+      border: 1px solid rgba(248, 113, 113, 0.25);
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 16px;
+      margin-top: 12px;
+      font-size: 0.95rem;
+      font-weight: 800;
+      cursor: pointer;
+      color: white;
+    }
+
+    .btn-primary { background: linear-gradient(135deg, #0ea5e9, #2563eb); }
+    .btn-purple  { background: linear-gradient(135deg, #7c3aed, #4f46e5); }
+    .btn-green   { background: linear-gradient(135deg, #10b981, #059669); }
+
+    .log-box {
+      max-height: 245px;
+      overflow-y: auto;
+      margin-top: 10px;
+    }
+
+    .log-item {
+      background: rgba(255,255,255,0.045);
+      border: 1px solid rgba(255,255,255,0.08);
+      padding: 14px;
+      border-radius: 18px;
+      margin-bottom: 12px;
+      line-height: 1.6;
+    }
+
+    .alert-item {
+      background: rgba(239, 68, 68, 0.08);
+      border: 1px solid rgba(248, 113, 113, 0.18);
+      color: #fecaca;
+    }
+
+    .ok-item {
+      background: rgba(34, 197, 94, 0.08);
+      border: 1px solid rgba(74, 222, 128, 0.18);
+      color: #bbf7d0;
+    }
+
+    .head-map {
+      margin-top: 16px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 24px;
+      padding: 18px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .head {
+      width: 280px;
+      height: 320px;
+      border: 2px solid rgba(255,255,255,0.12);
+      border-radius: 50%;
+      position: relative;
+      background: radial-gradient(circle at center, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+    }
+
+    .ear {
+      position: absolute;
+      width: 24px;
+      height: 54px;
+      border: 2px solid rgba(255,255,255,0.08);
+      border-radius: 50%;
+      top: 120px;
+    }
+
+    .ear.left { left: -18px; }
+    .ear.right { right: -18px; }
+
+    .nose {
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 26px;
+      height: 26px;
+      border-left: 2px solid rgba(255,255,255,0.08);
+      border-top: 2px solid rgba(255,255,255,0.08);
+      transform: translateX(-50%) rotate(45deg);
+      background: transparent;
+    }
+
+    .electrode {
+      position: absolute;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 800;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(34,197,94,0.12);
+      color: #86efac;
+      box-shadow: 0 0 0 4px rgba(255,255,255,0.02);
+    }
+
+    .electrode.alert {
+      background: rgba(239,68,68,0.18);
+      color: #fca5a5;
+      border-color: rgba(248,113,113,0.35);
+      box-shadow: 0 0 18px rgba(239,68,68,0.25);
+    }
+
+    .meter-card {
+      margin-top: 18px;
+      background: rgba(255,255,255,0.04);
+      border-radius: 18px;
+      padding: 16px;
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .meter-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      font-weight: 700;
+    }
+
+    .progress {
+      width: 100%;
+      height: 12px;
+      background: rgba(255,255,255,0.06);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #06b6d4, #3b82f6);
+    }
+
+    .risk-fill {
+      background: linear-gradient(90deg, #f59e0b, #ef4444);
+    }
+
+    .chart-box {
+      margin-top: 18px;
+      background: rgba(255,255,255,0.04);
+      border-radius: 18px;
+      padding: 16px;
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 12px;
+      height: 180px;
+      margin-top: 18px;
+    }
+
+    .bar-wrap {
+      flex: 1;
+      text-align: center;
+    }
+
+    .bar {
+      width: 100%;
+      border-radius: 12px 12px 4px 4px;
+      background: linear-gradient(180deg, #38bdf8, #2563eb);
+      margin-bottom: 8px;
+      transition: 0.25s ease;
+    }
+
+    .bar-label {
+      color: #94a3b8;
+      font-size: 0.82rem;
+      margin-top: 4px;
+    }
+
+    .priority-box {
+      margin-top: 16px;
+      padding: 16px;
+      border-radius: 18px;
+      font-weight: 800;
+      text-align: center;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .priority-low {
+      background: rgba(34,197,94,0.12);
+      color: #86efac;
+    }
+
+    .priority-medium {
+      background: rgba(245,158,11,0.12);
+      color: #fbbf24;
+    }
+
+    .priority-high {
+      background: rgba(239,68,68,0.14);
+      color: #fca5a5;
+    }
+
+    @media (max-width: 1320px) {
+      .container {
+        grid-template-columns: 1fr;
+      }
+
+      .summary-strip,
+      .health-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .head {
+        width: 240px;
+        height: 280px;
+      }
+    }
+
+    @media print {
+      body {
+        background: white;
+        color: black;
+      }
+      .btn-small, .btn {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <!-- HEADER -->
+    <div class="panel header">
+      <div class="title-block">
+        <h1>NEUROLOG·AI ⬤</h1>
+        <p>
+          Department of Clinical Neurophysiology<br>
+          EEG AI Clinical Monitoring & Annotation Console
+        </p>
+      </div>
+
+      <div class="status-row">
+        <div class="pill green" id="systemStatus">Loading...</div>
+        <div class="pill blue" id="clock">--:--:--</div>
+        <div class="pill blue" id="shiftInfo">Shift...</div>
+        <div class="pill violet" id="userInfo">User...</div>
+        <button class="btn-small btn-export" onclick="exportReport()">Export Report</button>
+        <button class="btn-small btn-logout" onclick="logout()">Logout</button>
+      </div>
+    </div>
+
+    <!-- LEFT PANEL -->
+    <div class="panel">
+      <div class="section-title">Patient Search</div>
+      <input type="text" id="patientSearch" placeholder="Search PT001 / PT003..." oninput="searchPatient()" />
+
+      <div style="margin-top: 18px;" class="section-title">Patient Selection</div>
+      <select id="patientSelector" onchange="changePatient()"></select>
+
+      <div style="margin-top: 22px;" class="section-title">Patient Details</div>
+      <div class="patient-name" id="patientName">Loading...</div>
+      <div class="muted" id="mrnText">MRN Loading...</div>
+
+      <div class="info-grid">
+        <div class="info-card"><h4>Age</h4><p id="age">--</p></div>
+        <div class="info-card"><h4>DOB</h4><p id="dob">--</p></div>
+        <div class="info-card"><h4>Duration</h4><p id="duration">--</p></div>
+        <div class="info-card"><h4>Indication</h4><p id="indication">--</p></div>
+      </div>
+
+      <div style="margin-top: 22px;" class="section-title">Electrode Issues</div>
+      <div class="badge-wrap" id="issueBadges"></div>
+
+      <div class="priority-box" id="priorityBox">Priority: Loading...</div>
+
+      <div class="meter-card">
+        <div class="meter-row">
+          <span>AI Confidence</span>
+          <span id="confidenceText">0%</span>
+        </div>
+        <div class="progress">
+          <div class="progress-fill" id="confidenceFill" style="width: 0%;"></div>
+        </div>
+      </div>
+
+      <div class="meter-card">
+        <div class="meter-row">
+          <span>Patient Risk Score</span>
+          <span id="riskText">0 / 100</span>
+        </div>
+        <div class="progress">
+          <div class="progress-fill risk-fill" id="riskFill" style="width: 0%;"></div>
+        </div>
+      </div>
+
+      <div class="summary-strip">
+        <div class="summary-card"><h3>Total</h3><p id="totalPatients">0</p></div>
+        <div class="summary-card"><h3>Normal</h3><p id="normalPatients">0</p></div>
+        <div class="summary-card"><h3>Alerts</h3><p id="alertPatients">0</p></div>
+      </div>
+
+      <div style="margin-top: 22px;" class="section-title">System Health</div>
+      <div class="health-grid">
+        <div class="health-card"><h4>Monitoring Engine</h4><p>Active</p></div>
+        <div class="health-card"><h4>Log Writer</h4><p>Connected</p></div>
+        <div class="health-card"><h4>JSON Feed</h4><p>Live</p></div>
+        <div class="health-card"><h4>AI Module</h4><p>Running</p></div>
+      </div>
+    </div>
+
+    <!-- CENTER PANEL -->
+    <div class="panel">
+      <div class="section-title">EEG Electrode Head Map</div>
+      <div class="head-map">
+        <div class="head" id="headMap">
+          <div class="nose"></div>
+          <div class="ear left"></div>
+          <div class="ear right"></div>
+
+          <div class="electrode" id="Fp1" style="top: 28px; left: 72px;">Fp1</div>
+          <div class="electrode" id="Fp2" style="top: 28px; right: 72px;">Fp2</div>
+
+          <div class="electrode" id="F3" style="top: 88px; left: 55px;">F3</div>
+          <div class="electrode" id="F4" style="top: 88px; right: 55px;">F4</div>
+
+          <div class="electrode" id="C3" style="top: 140px; left: 48px;">C3</div>
+          <div class="electrode" id="C4" style="top: 140px; right: 48px;">C4</div>
+
+          <div class="electrode" id="P3" style="top: 205px; left: 58px;">P3</div>
+          <div class="electrode" id="P4" style="top: 205px; right: 58px;">P4</div>
+
+          <div class="electrode" id="O1" style="bottom: 28px; left: 82px;">O1</div>
+          <div class="electrode" id="O2" style="bottom: 28px; right: 82px;">O2</div>
+        </div>
+      </div>
+
+      <div style="margin-top: 24px;" class="section-title">Clinical Annotation</div>
+
+      <label class="muted">Event Type</label>
+      <select id="eventType">
+        <option>— Select —</option>
+        <option>Seizure Event</option>
+        <option>Artifact</option>
+        <option>Sleep Stage</option>
+        <option>Impedance Alert</option>
+        <option>Normal EEG Segment</option>
+      </select>
+
+      <label class="muted" style="margin-top: 14px; display:block;">Onset Time</label>
+      <input type="text" id="onsetTime" placeholder="HH:MM:SS" />
+
+      <label class="muted" style="margin-top: 14px; display:block;">Channels</label>
+      <input type="text" id="channels" placeholder="e.g. Fp1, F4" />
+
+      <label class="muted" style="margin-top: 14px; display:block;">Clinical Notes</label>
+      <textarea id="clinicalNotes"></textarea>
+
+      <button class="btn btn-purple" onclick="autoFillAI()">✦ AI Auto-Fill</button>
+      <button class="btn btn-green" onclick="acknowledgeAlert()">✔ Acknowledge Alert</button>
+
+      <div style="margin-top: 24px;" class="section-title">Medication Entry</div>
+      <input type="text" id="drugName" placeholder="Drug Name" />
+      <input type="text" id="doseRoute" placeholder="Dose & Route" />
+      <input type="text" id="givenBy" placeholder="Administered By" />
+      <textarea id="medNotes" placeholder="Medication Notes"></textarea>
+      <button class="btn btn-primary" onclick="addMedication()">⊕ Add Medication Entry</button>
+
+      <div class="chart-box">
+        <div class="section-title">Alert Trend Analytics</div>
+        <div class="bars" id="alertBars"></div>
+      </div>
+    </div>
+
+    <!-- RIGHT PANEL -->
+    <div class="panel">
+      <div class="section-title">Live Alerts</div>
+      <div class="log-box" id="eventLog"></div>
+
+      <div style="margin-top: 20px;" class="section-title">AI Recommendations</div>
+      <div class="log-box" id="aiSuggestions"></div>
+
+      <div style="margin-top: 20px;" class="section-title">Medication History</div>
+      <div class="log-box" id="medLog"></div>
+
+      <div style="margin-top: 20px;" class="section-title">Audit Trail</div>
+      <div class="log-box" id="auditLog"></div>
+    </div>
+  </div>
+
+  <script>
+    let dashboardData = null;
+    let medicationData = null;
+    let auditData = null;
+    let currentPatient = null;
+
+    const patientProfiles = {
+      PT001: { age: "28 yrs", dob: "1997-02-14", duration: "07:12:22", indication: "Seizure Evaluation", confidence: 24, risk: 18 },
+      PT002: { age: "41 yrs", dob: "1984-07-09", duration: "10:03:11", indication: "Epilepsy", confidence: 31, risk: 26 },
+      PT003: { age: "35 yrs", dob: "1990-11-18", duration: "06:48:29", indication: "Abnormal Episodes", confidence: 92, risk: 84 },
+      PT004: { age: "22 yrs", dob: "2003-01-30", duration: "04:39:55", indication: "Syncope", confidence: 21, risk: 15 },
+      PT005: { age: "31 yrs", dob: "1994-09-05", duration: "08:51:04", indication: "Long-Term Monitoring", confidence: 88, risk: 79 }
+    };
+
+    function updateClock() {
+      document.getElementById("clock").textContent = new Date().toLocaleTimeString();
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    function logout() {
+      localStorage.removeItem("eeg_user");
+      localStorage.removeItem("eeg_role");
+      window.location.href = "../auth/login.html";
+    }
+
+    function exportReport() {
+      alert("Preparing printable clinical report...");
+      window.print();
+    }
+
+    function loadAllData() {
+      Promise.all([
+        fetch('../output/dashboard_data.json?t=' + new Date().getTime()).then(r => r.json()),
+        fetch('../output/medication_data.json?t=' + new Date().getTime()).then(r => r.json()),
+        fetch('../output/audit_data.json?t=' + new Date().getTime()).then(r => r.json())
+      ])
+      .then(([dash, meds, audit]) => {
+        dashboardData = dash;
+        medicationData = meds;
+        auditData = audit;
+
+        document.getElementById("systemStatus").textContent = dash.system_status;
+        document.getElementById("shiftInfo").textContent = dash.shift;
+
+        const user = localStorage.getItem("eeg_user") || "tech01";
+        const role = localStorage.getItem("eeg_role") || "EEG Technician";
+        document.getElementById("userInfo").textContent = `${user} • ${role}`;
+
+        document.getElementById("totalPatients").textContent = dash.summary.total_patients;
+        document.getElementById("normalPatients").textContent = dash.summary.normal_patients;
+        document.getElementById("alertPatients").textContent = dash.summary.alert_patients;
+
+        populatePatientSelector(dash.patients);
+        renderEventLog(dash.alert_history);
+        renderMedicationLog(meds.medications);
+        renderAuditLog(audit.audit_trail);
+        renderAlertChart(dash.alert_history);
+      })
+      .catch(err => {
+        alert("Error loading JSON files. Run Python scripts first.");
+        console.error(err);
+      });
+    }
+
+    function populatePatientSelector(patients) {
+      const selector = document.getElementById("patientSelector");
+      const previous = selector.value;
+      selector.innerHTML = "";
+
+      patients.forEach((p, index) => {
+        const option = document.createElement("option");
+        option.value = p.id;
+        option.textContent = `${p.id} • ${p.status}`;
+        selector.appendChild(option);
+        if (!currentPatient && index === 0) currentPatient = p.id;
+      });
+
+      if (previous && patients.find(p => p.id === previous)) {
+        currentPatient = previous;
+      }
+
+      selector.value = currentPatient;
+      updatePatientPanel();
+    }
+
+    function changePatient() {
+      currentPatient = document.getElementById("patientSelector").value;
+      updatePatientPanel();
+    }
+
+    function searchPatient() {
+      const query = document.getElementById("patientSearch").value.trim().toUpperCase();
+      if (!dashboardData || !query) return;
+
+      const found = dashboardData.patients.find(p => p.id.includes(query));
+      if (found) {
+        currentPatient = found.id;
+        document.getElementById("patientSelector").value = currentPatient;
+        updatePatientPanel();
+      }
+    }
+
+    function getPriority(patient) {
+      if (!patient.issues || patient.issues.length === 0) return "Low";
+      if (patient.issues.length >= 2) return "High";
+      return "Medium";
+    }
+
+    function updatePatientPanel() {
+      const p = dashboardData.patients.find(x => x.id === currentPatient);
+      if (!p) return;
+
+      const profile = patientProfiles[p.id] || patientProfiles["PT001"];
+      const priority = getPriority(p);
+
+      document.getElementById("patientName").textContent = `${p.id} • EEG Patient`;
+      document.getElementById("mrnText").textContent = `MRN: ${Math.floor(Math.random()*900000)+100000} · Clinical Monitoring`;
+      document.getElementById("age").textContent = profile.age;
+      document.getElementById("dob").textContent = profile.dob;
+      document.getElementById("duration").textContent = profile.duration;
+      document.getElementById("indication").textContent = profile.indication;
+
+      document.getElementById("confidenceText").textContent = `${profile.confidence}%`;
+      document.getElementById("confidenceFill").style.width = `${profile.confidence}%`;
+
+      document.getElementById("riskText").textContent = `${profile.risk} / 100`;
+      document.getElementById("riskFill").style.width = `${profile.risk}%`;
+
+      const priorityBox = document.getElementById("priorityBox");
+      priorityBox.textContent = `Clinical Priority: ${priority}`;
+      priorityBox.className = "priority-box";
+      if (priority === "Low") priorityBox.classList.add("priority-low");
+      if (priority === "Medium") priorityBox.classList.add("priority-medium");
+      if (priority === "High") priorityBox.classList.add("priority-high");
+
+      renderIssues(p);
+      renderAISuggestions(p);
+      updateHeadMap(p);
+    }
+
+    function renderIssues(patient) {
+      const box = document.getElementById("issueBadges");
+      if (!patient.issues || patient.issues.length === 0) {
+        box.innerHTML = `<div class="badge" style="background: rgba(34,197,94,0.12); color:#86efac;">No active issues</div>`;
+        return;
+      }
+      box.innerHTML = patient.issues.map(ch => `<div class="badge">${ch}</div>`).join("");
+    }
+
+    function renderAISuggestions(patient) {
+      const aiBox = document.getElementById("aiSuggestions");
+      if (!patient.suggestions || patient.suggestions.length === 0) {
+        aiBox.innerHTML = `<div class="log-item ok-item">No AI intervention required.</div>`;
+        return;
+      }
+      aiBox.innerHTML = patient.suggestions.map(s => `<div class="log-item">${s}</div>`).join("");
+    }
+
+    function renderEventLog(alerts) {
+      const log = document.getElementById("eventLog");
+      if (!alerts || alerts.length === 0) {
+        log.innerHTML = `<div class="log-item ok-item">No active alerts.</div>`;
+        return;
+      }
+      log.innerHTML = alerts.map(a => `
+        <div class="log-item alert-item">
+          <strong>${a.time}</strong><br>
+          Patient: <strong>${a.patient}</strong><br>
+          Channel: <strong>${a.channel}</strong><br>
+          Impedance: <strong>${a.value} kΩ</strong>
+        </div>
+      `).join("");
+    }
+
+    function renderMedicationLog(meds) {
+      const log = document.getElementById("medLog");
+      if (!meds || meds.length === 0) {
+        log.innerHTML = `<div class="log-item ok-item">No medication entries.</div>`;
+        return;
+      }
+      log.innerHTML = meds.map(m => `
+        <div class="log-item">
+          <strong>${m.time}</strong><br>
+          Patient: <strong>${m.patient_id}</strong><br>
+          Drug: <strong>${m.drug_name}</strong> (${m.dose}, ${m.route})<br>
+          By: ${m.given_by}<br>
+          Notes: ${m.notes}
+        </div>
+      `).join("");
+    }
+
+    function renderAuditLog(audit) {
+      const log = document.getElementById("auditLog");
+      if (!audit || audit.length === 0) {
+        log.innerHTML = `<div class="log-item ok-item">No audit records.</div>`;
+        return;
+      }
+      log.innerHTML = audit.map(a => `
+        <div class="log-item">
+          <strong>${a.time}</strong><br>
+          User: <strong>${a.user}</strong> (${a.role})<br>
+          Action: ${a.action}<br>
+          Patient: ${a.patient}
+        </div>
+      `).join("");
+    }
+
+    function updateHeadMap(patient) {
+      const electrodes = ["Fp1", "Fp2", "F3", "F4", "C3", "C4", "P3", "P4", "O1", "O2"];
+      electrodes.forEach(e => {
+        const el = document.getElementById(e);
+        if (el) el.classList.remove("alert");
+      });
+
+      if (patient.issues) {
+        patient.issues.forEach(ch => {
+          const el = document.getElementById(ch);
+          if (el) el.classList.add("alert");
+        });
+      }
+    }
+
+    function autoFillAI() {
+      const p = dashboardData.patients.find(x => x.id === currentPatient);
+      if (!p) return;
+
+      if (!p.issues || p.issues.length === 0) {
+        document.getElementById("eventType").value = "Normal EEG Segment";
+        document.getElementById("onsetTime").value = new Date().toLocaleTimeString();
+        document.getElementById("channels").value = "None";
+        document.getElementById("clinicalNotes").value = `No abnormal issue detected for ${p.id}.`;
+        return;
+      }
+
+      document.getElementById("eventType").value = "Impedance Alert";
+      document.getElementById("onsetTime").value = new Date().toLocaleTimeString();
+      document.getElementById("channels").value = p.issues.join(", ");
+      document.getElementById("clinicalNotes").value =
+        `High impedance detected in ${p.issues.join(", ")} for ${p.id}. AI recommends electrode check, conductive gel reapplication, and repeat impedance verification.`;
+    }
+
+    function acknowledgeAlert() {
+      alert(`Alert acknowledged for ${currentPatient} (demo only).`);
+    }
+
+    function addMedication() {
+      const drug = document.getElementById("drugName").value;
+      const doseRoute = document.getElementById("doseRoute").value;
+      const by = document.getElementById("givenBy").value;
+      const notes = document.getElementById("medNotes").value;
+
+      if (!drug || !doseRoute || !by) {
+        alert("Please fill medication details.");
+        return;
+      }
+
+      const log = document.getElementById("medLog");
+      const newEntry = document.createElement("div");
+      newEntry.className = "log-item ok-item";
+      newEntry.innerHTML = `
+        <strong>${new Date().toLocaleTimeString()}</strong><br>
+        Patient: <strong>${currentPatient}</strong><br>
+        Drug: <strong>${drug}</strong> (${doseRoute})<br>
+        By: ${by}<br>
+        Notes: ${notes || "N/A"}
+      `;
+      log.prepend(newEntry);
+
+      document.getElementById("drugName").value = "";
+      document.getElementById("doseRoute").value = "";
+      document.getElementById("givenBy").value = "";
+      document.getElementById("medNotes").value = "";
+
+      alert("Medication entry added visually (frontend demo).");
+    }
+
+    function renderAlertChart(alerts) {
+      const bars = document.getElementById("alertBars");
+      bars.innerHTML = "";
+
+      const chartData = [
+        { label: "09:00", value: 1 },
+        { label: "10:00", value: 2 },
+        { label: "11:00", value: 2 },
+        { label: "12:00", value: 1 },
+        { label: "13:00", value: 3 }
+      ];
+
+      chartData.forEach(item => {
+        const height = item.value * 45;
+        bars.innerHTML += `
+          <div class="bar-wrap">
+            <div class="bar" style="height:${height}px;"></div>
+            <div><strong>${item.value}</strong></div>
+            <div class="bar-label">${item.label}</div>
+          </div>
+        `;
+      });
+    }
+
+    loadAllData();
+    setInterval(loadAllData, 10000);
+  </script>
+</body>
+</html>

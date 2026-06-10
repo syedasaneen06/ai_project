@@ -1,0 +1,32 @@
+{
+    "last_updated": "2026-03-26 22:32:19",
+    "medications": [
+        {
+            "patient_id": "PT001",
+            "drug_name": "Levetiracetam",
+            "dose": "500mg",
+            "route": "Oral",
+            "time": "09:15 AM",
+            "given_by": "Nurse A",
+            "notes": "Routine anti-epileptic dose"
+        },
+        {
+            "patient_id": "PT003",
+            "drug_name": "Lorazepam",
+            "dose": "2mg",
+            "route": "IV",
+            "time": "10:42 AM",
+            "given_by": "Nurse B",
+            "notes": "Given after seizure-like episode"
+        },
+        {
+            "patient_id": "PT005",
+            "drug_name": "Diazepam",
+            "dose": "5mg",
+            "route": "IV",
+            "time": "11:20 AM",
+            "given_by": "Nurse C",
+            "notes": "Administered due to clinical observation"
+        }
+    ]
+}
