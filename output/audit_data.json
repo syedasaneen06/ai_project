@@ -1,0 +1,40 @@
+{
+    "last_updated": "2026-03-26 22:33:32",
+    "audit_trail": [
+        {
+            "time": "09:00 AM",
+            "user": "tech01",
+            "role": "EEG Technician",
+            "action": "Logged into clinical console",
+            "patient": "-"
+        },
+        {
+            "time": "10:10 AM",
+            "user": "tech01",
+            "role": "EEG Technician",
+            "action": "Reviewed impedance alert",
+            "patient": "PT003"
+        },
+        {
+            "time": "10:42 AM",
+            "user": "Nurse B",
+            "role": "Nurse",
+            "action": "Medication administered",
+            "patient": "PT003"
+        },
+        {
+            "time": "11:05 AM",
+            "user": "dr_mehta",
+            "role": "Neurologist",
+            "action": "Clinical event annotated",
+            "patient": "PT005"
+        },
+        {
+            "time": "11:30 AM",
+            "user": "tech01",
+            "role": "EEG Technician",
+            "action": "Generated session report",
+            "patient": "PT001"
+        }
+    ]
+}
